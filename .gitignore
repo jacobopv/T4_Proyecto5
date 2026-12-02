@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+# Entorno
+.env
+# Django
+db.sqlite3
+staticfiles/
+# Modelos / pesos (se descargan en build)
+*.pt
+*.onnx
+model_cache/
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+.vercel
