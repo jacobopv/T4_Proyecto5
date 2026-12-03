@@ -1,14 +1,15 @@
-services:
-  - type: web
-    name: receipt-scanner-api
-    runtime: python
-    rootDir: backend
-    plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
-    healthCheckPath: /health
-    envVars:
-      - key: PYTHON_VERSION
-        value: 3.11.9
-      - key: ALLOWED_ORIGINS
-        sync: false
+services:- type: web
+name: receipt-scanner-api
+runtime: python
+rootDir: backend
+plan: free
+buildCommand: pip install -r requirements.txt && python -m scripts.download_models
+startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+healthCheckPath: /health
+envVars:- key: PYTHON_VERSION
+value: 3.11.9- key: ALLOWED_ORIGINS
+sync: false- key: OMP_NUM_THREADS
+Page 6 of 36
+value: "1"- key: MAX_IMAGE_SIDE
+value: "1280"- key: OCR_ENGINE
+value: easyocr
