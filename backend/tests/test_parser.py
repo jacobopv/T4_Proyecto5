@@ -80,3 +80,13 @@ def test_merchant_skips_nit_and_address():
 def test_merchant_skips_leading_noise():
     lines = ["*** 123 ***", "FACTURA DE VENTA", "DROGUERIA LA ECONOMIA", "NIT 800.1-2"]
     assert parser.extract_merchant(lines).value == "DROGUERIA LA ECONOMIA"
+
+
+# --- Caso real (factura leída con EasyOCR): el OCR separa los miles con espacios ---
+def test_total_with_ocr_spaces_in_thousands():
+    lines = ["SUBTOTAL 82. 285,", "[VA 3. 214, 3", "TOTAL A PAGAR 85. 500, 0"]
+    assert parser.extract_total(lines).value == 85500.0
+
+
+def test_merchant_strips_trailing_symbols():
+    assert parser.extract_merchant(["Manyi MASGOTAS SA $", "NIT: 901683777-5"]).value == "MANYI MASGOTAS SA"

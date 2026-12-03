@@ -1,10 +1,10 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date
-import re
 
-# ----------------------------------------------------------------------------- montos
+
 _NUMBER_RE = re.compile(r"\d[\d.,]*\d|\d")
 
 
@@ -33,8 +33,13 @@ def parse_amount(token: str) -> float | None:
         return None
 
 
+# El OCR a veces separa los miles con un espacio: "85. 500, 0" debe leerse como "85.500,0"
+_OCR_SPACE_SEP = re.compile(r"(?<=\d)([.,])\s+(?=\d)")
+
+
 def _amounts_in(line: str) -> list[float]:
     """Montos plausibles de una línea. Descarta NIT, teléfonos y códigos (muchos dígitos sin separador)."""
+    line = _OCR_SPACE_SEP.sub(r"\1", line)
     values: list[float] = []
     for raw in _NUMBER_RE.findall(line):
         digits = re.sub(r"\D", "", raw)
@@ -87,19 +92,13 @@ def extract_total(lines: list[str]) -> Field:
             best = candidate
     if best:
         return Field(best[2], 0.95 if best[0] >= 4 else 0.85 if best[0] == 3 else 0.6)
+
     # Respaldo: el monto más grande del recibo (suele ser el total)
-    everything = [
-        a
-        for line in lines
-        if not _TOTAL_EXCLUDE.search(line.upper())
-        for a in _amounts_in(line)
-    ]
+    everything = [a for line in lines if not _TOTAL_EXCLUDE.search(line.upper()) for a in _amounts_in(line)]
     if everything:
         return Field(max(everything), 0.4)
     return Field(None, 0.0)
 
-
-# ----------------------------------------------------------------------------- fecha
 _MONTHS = {
     "ENE": 1, "FEB": 2, "MAR": 3, "ABR": 4, "MAY": 5, "JUN": 6,
     "JUL": 7, "AGO": 8, "SEP": 9, "SET": 9, "OCT": 10, "NOV": 11, "DIC": 12,
@@ -153,22 +152,21 @@ def extract_date(lines: list[str]) -> Field:
     return Field(None, 0.0)
 
 
-# ----------------------------------------------------------------------------- comercio
+
+
 _MERCHANT_SKIP = re.compile(
     r"\bNIT\b|N\.I\.T|\bRUT\b|\bTEL\b|TEL[EÉ]F|\bCEL\b|WWW\.|HTTP|@|\.COM|"
     r"FACTURA|RECIBO|TIQUETE|TICKET|COMPROBANTE|REGIMEN|R[EÉ]GIMEN|RESOLUCI|AUTORIZ|"
     r"\bCALLE\b|\bCARRERA\b|\bCRA\b|\bCLL?\b|\bAV\b|AVENIDA|DIAGONAL|TRANSVERSAL|\bKM\b|"
     r"BIENVENID|GRACIAS|CAJERO|CLIENTE|\bFECHA\b|\bHORA\b|RESPONSABLE|IVA"
 )
-_BUSINESS_SUFFIX = re.compile(
-    r"\b(S\.?\s?A\.?\s?S\.?|LTDA\.?|S\.?\s?A\.?|E\.?\s?U\.?|Y\s+CIA|& CIA)\b"
-)
+_BUSINESS_SUFFIX = re.compile(r"\b(S\.?\s?A\.?\s?S\.?|LTDA\.?|S\.?\s?A\.?|E\.?\s?U\.?|Y\s+CIA|& CIA)\b")
 
 
 def extract_merchant(lines: list[str], max_lines: int = 8) -> Field:
     best: tuple[float, str] | None = None
     for idx, line in enumerate(lines[:max_lines]):
-        text = re.sub(r"\s+", " ", line).strip(" .,:;-_*#|")
+        text = re.sub(r"\s+", " ", line).strip(" .,:;-_*#|$")
         letters = sum(c.isalpha() for c in text)
         if len(text) < 3 or letters < 3:
             continue
