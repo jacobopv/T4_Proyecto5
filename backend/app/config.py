@@ -11,6 +11,7 @@ ALLOWED_ORIGINS = [
     if o.strip()
 ]
 
+feature/braianquin
 # Motor por defecto: EasyOCR (español/inglés, reconoce tildes y Ñ). "rapidocr" queda como respaldo liviano.
 OCR_ENGINE = os.getenv("OCR_ENGINE", "easyocr").lower()
 MODEL_DIR = Path(os.getenv("MODEL_DIR", "model_cache"))
@@ -24,3 +25,12 @@ MAX_UPLOAD_BYTES = int(MAX_UPLOAD_MB * 1024 * 1024)
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 # Carga el modelo OCR en segundo plano al arrancar, para que la primera foto no espere
 WARMUP_ON_STARTUP = os.getenv("WARMUP_ON_STARTUP", "true").lower() in ("1", "true", "yes")
+# --- Núcleo de IA (commit 2) ------------------------------------------------
+from pathlib import Path  # noqa: E402
+# Motor por defecto: EasyOCR (español/inglés, reconoce tildes y Ñ). "rapidocr" queda como respaldo liviano.
+OCR_ENGINE = os.getenv("OCR_ENGINE", "easyocr").lower()
+MODEL_DIR = Path(os.getenv("MODEL_DIR", "model_cache"))
+MAX_IMAGE_SIDE = int(os.getenv("MAX_IMAGE_SIDE", "1280"))   # px; limita el costo en CPU
+MIN_IMAGE_SIDE = int(os.getenv("MIN_IMAGE_SIDE", "900"))    # px; amplía imágenes muy pequeñas
+ORIENTATION_RETRY_BELOW = float(os.getenv("ORIENTATION_RETRY_BELOW", "0.6"))  # confianza media
+develop_commit2

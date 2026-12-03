@@ -79,6 +79,7 @@ def test_merchant_skips_nit_and_address():
 
 def test_merchant_skips_leading_noise():
     lines = ["*** 123 ***", "FACTURA DE VENTA", "DROGUERIA LA ECONOMIA", "NIT 800.1-2"]
+feature/braianquin
     assert parser.extract_merchant(lines).value == "DROGUERIA LA ECONOMIA"
 
 
@@ -90,3 +91,6 @@ def test_total_with_ocr_spaces_in_thousands():
 
 def test_merchant_strips_trailing_symbols():
     assert parser.extract_merchant(["Manyi MASGOTAS SA $", "NIT: 901683777-5"]).value == "MANYI MASGOTAS SA"
+
+    assert parser.extract_merchant(lines).value == "DROGUERIA LA ECONOMIA"
+develop_commit2
