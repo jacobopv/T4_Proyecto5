@@ -5,8 +5,7 @@ python-multipart>=0.0.9
 pillow>=11.0.0
 numpy>=1.26,<2.3
 opencv-python-headless>=4.9
-# OCR: EasyOCR sobre PyTorch en versión CPU (sin GPU, mucho más liviano que el torch por 
-defecto)--extra-index-url https://download.pytorch.org/whl/cpu
+# OCR: EasyOCR sobre PyTorch en versión CPU (sin GPU, mucho más liviano que el torch por defecto)--extra-index-url https://download.pytorch.org/whl/cpu
 torch>=2.2
 torchvision>=0.17
 easyocr>=1.7.2
