@@ -51,8 +51,8 @@ def process_receipt(
     image_bytes: bytes, engine: OcrEngine | None = None
 ) -> ExtractionResult:
     """Punto de entrada del núcleo de IA. Lanza InvalidImageError si la imagen no es válida."""
-    engine = engine or get_engine()
     img = preprocess(image_bytes)
+    engine = engine or get_engine()
     ocr_lines = read_with_orientation(img, engine)
     rows = group_into_rows(ocr_lines)
 
