@@ -1,0 +1,44 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Digitaliza facturas y recibos con la cámara web y suma tus gastos automáticamente.">
+  <meta name="theme-color" content="#0f766e">
+  <title>{% block title %}Escáner de Recibos{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M18 12h28v40l-7-5-7 5-7-5-7 5z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'scanner/css/app.css' %}?v={{ ASSET_VERSION }}">
+</head>
+<body data-page="{{ page }}">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="{% url 'index' %}">
+        <span class="brand__logo" aria-hidden="true">🧾</span>
+        <span>Escáner de Recibos</span>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="{% url 'index' %}" class="nav__link{% if page == 'scan' %} is-active{% endif %}">Escanear</a>
+        <a href="{% url 'report' %}" class="nav__link{% if page == 'report' %} is-active{% endif %}">Reporte de gastos</a>
+      </nav>
+      <span id="api-status" class="status status--wait" role="status" aria-live="polite">
+        <span class="status__dot" aria-hidden="true"></span><span id="api-status-text">Conectando con el servidor…</span>
+      </span>
+    </div>
+  </header>
+
+  <main id="contenido" class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer container">
+    <small>Taller 4 · Python + ML + FastAPI · Frontend Django v{{ APP_VERSION }}</small>
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  {{ app_config|json_script:"app-config" }}
+  <script src="{% static 'scanner/js/lib.js' %}?v={{ ASSET_VERSION }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
