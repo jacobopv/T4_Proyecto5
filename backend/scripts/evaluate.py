@@ -1,3 +1,7 @@
+
+import json
+from difflib import SequenceMatcher
+
 # Evalúa el pipeline contra data/samples/ground_truth.json (Integrante 4).
 
 # Uso (desde /backend): python -m scripts.evaluate
@@ -15,13 +19,25 @@ def norm(s):
     return " ".join(str(s or "").upper().split())
 
 
+
+def similar(a, b, threshold=0.8):
+    # El OCR comete errores de letras (C leída como G); el comercio cuenta si es 80% o más parecido.
+    return SequenceMatcher(None, norm(a), norm(b)).ratio() >= threshold
+
+
+
 if __name__ == "__main__":
     truth = json.loads((SAMPLES / "ground_truth.json").read_text(encoding="utf-8"))
     hits = {"merchant": 0, "date": 0, "total_amount": 0}
     for filename, expected in truth.items():
         got = process_receipt((SAMPLES / filename).read_bytes())
         ok = {
+            "merchant": similar(got.merchant, expected["merchant"]),
+
             "merchant": norm(got.merchant) == norm(expected["merchant"]),
+
+            "merchant": norm(got.merchant) == norm(expected["merchant"]),
+
             "date": got.date == expected["date"],
             "total_amount": got.total_amount == float(expected["total_amount"]),
         }
