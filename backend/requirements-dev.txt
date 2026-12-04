@@ -1,5 +1,4 @@
 -r requirements.txt
 pytest>=8.0
-httpx>=0.27   # TestClient de FastAPI y scripts/demo_api.py
-pytest>=8.0
-
+httpx>=0.27    # scripts/demo_api.py y TestClient en versiones anteriores de Starlette
+httpx2         # TestClient de Starlette 1.x ya no usa httpx
