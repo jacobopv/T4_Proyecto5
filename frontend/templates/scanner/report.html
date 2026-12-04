@@ -1,0 +1,43 @@
+{% extends "scanner/base.html" %}
+{% load static %}
+{% block title %}Reporte de gastos · Escáner de Recibos{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Reporte de gastos</h1>
+  <p class="muted">Recibos aprobados y monto total acumulado.</p>
+</div>
+
+<section class="card" id="report" data-needs-client="{% if error %}1{% else %}0{% endif %}">
+  <div class="stats">
+    <div class="stat"><span class="muted">Total acumulado</span><strong id="r-total">{{ total }}</strong></div>
+    <div class="stat"><span class="muted">Recibos validados</span><strong id="r-count">{{ count }}</strong></div>
+  </div>
+
+  <p id="r-error" class="notice" role="alert"{% if not error %} hidden{% endif %}>{{ error }} <span class="muted">Reintentando desde el navegador…</span></p>
+
+  <div class="actions actions--end">
+    <button type="button" id="btn-refresh" class="btn btn--secondary">Actualizar</button>
+    <button type="button" id="btn-csv" class="btn btn--ghost">Descargar CSV</button>
+    <a class="btn btn--primary" href="{% url 'index' %}">Escanear otro recibo</a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table" id="r-table">
+      <thead><tr><th>#</th><th>Comercio</th><th>Fecha</th><th class="num">Valor</th></tr></thead>
+      <tbody id="r-body">
+        {% for row in rows %}
+        <tr><td>{{ row.id }}</td><td>{{ row.merchant }}</td><td>{{ row.date }}</td><td class="num">{{ row.amount }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p id="r-empty" class="muted empty"{% if rows %} hidden{% endif %}>Todavía no hay recibos aprobados. Escanea el primero.</p>
+  </div>
+</section>
+
+{{ summary|json_script:"initial-summary" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'scanner/js/report.js' %}?v={{ ASSET_VERSION }}"></script>
+{% endblock %}
