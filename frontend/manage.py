@@ -1,11 +1,18 @@
 #!/usr/bin/env python
+"""Utilidad de línea de comandos de Django (runserver, test, check)."""
 import os
 import sys
 
 
-def main():
+def main() -> None:
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
-    from django.core.management import execute_from_command_line
+    try:
+        from django.core.management import execute_from_command_line
+    except ImportError as exc:  # pragma: no cover
+        raise ImportError(
+            "No se pudo importar Django. ¿Activaste el entorno virtual y ejecutaste "
+            "`pip install -r requirements.txt`?"
+        ) from exc
     execute_from_command_line(sys.argv)
 
 
