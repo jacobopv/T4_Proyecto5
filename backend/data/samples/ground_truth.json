@@ -1,3 +1,9 @@
 {
-  "Factura1.jpg": {"merchant": "MANYI MASCOTAS SAS", "date": "2026-12-02", "total_amount": 85500}
+  "Factura1.jpg": {"merchant": "MANYI MASCOTAS SAS",        "date": "2026-12-02", "total_amount": 85500},
+  "Factura2.jpg": {"merchant": "EL KSILLERO",               "date": "2026-11-28", "total_amount": 137500},
+  "Factura3.jpg": {"merchant": "CELUDCENT",                 "date": "2025-09-17", "total_amount": 3269990},
+  "Factura4.jpg": {"merchant": "NATIVO MERCADO VIVO",       "date": "2021-01-03", "total_amount": 34000},
+  "Factura5.jpg": {"merchant": "DULCE TENTACION",           "date": "2018-02-20", "total_amount": 45000},
+  "Factura6.jpg": {"merchant": "PROMWEBSOFT",               "date": "2015-12-06", "total_amount": 125000},
+  "Factura7.jpg": {"merchant": "SIIGO S.A.S",               "date": "2019-06-19", "total_amount": 110000}
 }

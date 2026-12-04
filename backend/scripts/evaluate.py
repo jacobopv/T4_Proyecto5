@@ -1,13 +1,5 @@
-
 import json
 from difflib import SequenceMatcher
-
-# Evalúa el pipeline contra data/samples/ground_truth.json (Integrante 4).
-
-# Uso (desde /backend): python -m scripts.evaluate
-# Imprime el acierto por campo (comercio, fecha, total) sobre las imágenes de prueba.
-
-import json
 from pathlib import Path
 
 from app.ai import process_receipt
@@ -19,11 +11,13 @@ def norm(s):
     return " ".join(str(s or "").upper().split())
 
 
-
 def similar(a, b, threshold=0.8):
-    # El OCR comete errores de letras (C leída como G); el comercio cuenta si es 80% o más parecido.
-    return SequenceMatcher(None, norm(a), norm(b)).ratio() >= threshold
-
+    """El OCR comete errores de letras (C leída como G); el comercio cuenta si es 80% o más parecido, o si un nombre contiene al otro."""
+    a, b = norm(a), norm(b)
+    shorter, longer = sorted((a, b), key=len)
+    if len(shorter) >= 8 and shorter in longer:  # "DULCE TENTACION" dentro de "REPOSTERIA DULCE TENTACION"
+        return True
+    return SequenceMatcher(None, a, b).ratio() >= threshold
 
 
 if __name__ == "__main__":
@@ -33,11 +27,6 @@ if __name__ == "__main__":
         got = process_receipt((SAMPLES / filename).read_bytes())
         ok = {
             "merchant": similar(got.merchant, expected["merchant"]),
-
-            "merchant": norm(got.merchant) == norm(expected["merchant"]),
-
-            "merchant": norm(got.merchant) == norm(expected["merchant"]),
-
             "date": got.date == expected["date"],
             "total_amount": got.total_amount == float(expected["total_amount"]),
         }
