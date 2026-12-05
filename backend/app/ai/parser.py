@@ -7,9 +7,9 @@ from datetime import date
 # ----------------------------------------------------------------------------- montos
 from dataclasses import dataclass
 from datetime import date
-import re
 
 # ----------------------------------------------------------------------------- montos
+
 _NUMBER_RE = re.compile(r"\d[\d.,]*\d|\d")
 
 
@@ -41,13 +41,12 @@ def parse_amount(token: str) -> float | None:
 # El OCR a veces separa los miles con un espacio: "85. 500, 0" debe leerse como "85.500,0"
 _OCR_SPACE_SEP = re.compile(r"(?<=\d)([.,])\s+(?=\d)")
 
-
 def _amounts_in(line: str) -> list[float]:
     """Montos plausibles de una línea. Descarta NIT, teléfonos y códigos (muchos dígitos sin separador)."""
     line = _OCR_SPACE_SEP.sub(r"\1", line)
-
 def _amounts_in(line: str) -> list[float]:
     """Montos plausibles de una línea. Descarta NIT, teléfonos y códigos (muchos dígitos sin separador)."""
+    line = _OCR_SPACE_SEP.sub(r"\1", line)
     values: list[float] = []
     for raw in _NUMBER_RE.findall(line):
         digits = re.sub(r"\D", "", raw)
@@ -90,7 +89,9 @@ def extract_total(lines: list[str]) -> Field:
         if not priority:
             continue
         amounts = _amounts_in(line)
-        if not amounts and i + 1 < len(lines):  # el valor quedó en la línea siguiente
+        # El valor quedó en la línea siguiente. Solo vale si esa línea es SOLO un monto: así un encabezado
+        # de columna ("CANT VALOR TOTAL") no toma el código o el valor del primer producto.
+        if not amounts and i + 1 < len(lines) and not re.search(r"[A-ZÁÉÍÓÚÑ]", lines[i + 1].upper()):
             amounts = _amounts_in(lines[i + 1])
         if not amounts:
             continue
@@ -100,16 +101,10 @@ def extract_total(lines: list[str]) -> Field:
             best = candidate
     if best:
         return Field(best[2], 0.95 if best[0] >= 4 else 0.85 if best[0] == 3 else 0.6)
-
     # Respaldo: el monto más grande del recibo (suele ser el total)
     everything = [a for line in lines if not _TOTAL_EXCLUDE.search(line.upper()) for a in _amounts_in(line)]
     # Respaldo: el monto más grande del recibo (suele ser el total)
-    everything = [
-        a
-        for line in lines
-        if not _TOTAL_EXCLUDE.search(line.upper())
-        for a in _amounts_in(line)
-    ]
+    everything = [a for line in lines if not _TOTAL_EXCLUDE.search(line.upper()) for a in _amounts_in(line)]
     if everything:
         return Field(max(everything), 0.4)
     return Field(None, 0.0)
@@ -123,8 +118,9 @@ _MONTHS = {
 }
 _DATE_YMD = re.compile(r"(?<!\d)(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})(?!\d)")
 _DATE_DMY = re.compile(r"(?<!\d)(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4}|\d{2})(?!\d)")
+# "30 NOV 2026", "30 de noviembre de 2026", "17-sep-25" (guiones, puntos o espacios como separador)
 _DATE_TEXT = re.compile(
-    r"(?<!\d)(\d{1,2})\s*(?:DE\s+)?(ENE|FEB|MAR|ABR|MAY|JUN|JUL|AGO|SEP|SET|OCT|NOV|DIC)[A-Z]*\.?,?\s*(?:DE\s+|DEL\s+)?(\d{4}|\d{2})(?!\d)"
+    r"(?<!\d)(\d{1,2})[\s\-./]*(?:DE\s+)?(ENE|FEB|MAR|ABR|MAY|JUN|JUL|AGO|SEP|SET|OCT|NOV|DIC)[A-Z]*[\s\-./,]*(?:DE\s+|DEL\s+)?(\d{4}|\d{2})(?!\d)"
 )
 
 
@@ -178,15 +174,15 @@ _MERCHANT_SKIP = re.compile(
     r"BIENVENID|GRACIAS|CAJERO|CLIENTE|\bFECHA\b|\bHORA\b|RESPONSABLE|IVA"
 )
 _BUSINESS_SUFFIX = re.compile(r"\b(S\.?\s?A\.?\s?S\.?|LTDA\.?|S\.?\s?A\.?|E\.?\s?U\.?|Y\s+CIA|& CIA)\b")
+_BUSINESS_SUFFIX = re.compile(r"\b(S\.?\s?A\.?\s?S\.?|LTDA\.?|S\.?\s?A\.?|E\.?\s?U\.?|Y\s+CIA|& CIA)\b")
 _BUSINESS_SUFFIX = re.compile(
     r"\b(S\.?\s?A\.?\s?S\.?|LTDA\.?|S\.?\s?A\.?|E\.?\s?U\.?|Y\s+CIA|& CIA)\b"
 )
 
-
-
 def extract_merchant(lines: list[str], max_lines: int = 8) -> Field:
     best: tuple[float, str] | None = None
     for idx, line in enumerate(lines[:max_lines]):
+        text = re.sub(r"\s+", " ", line).strip(" .,:;-_*#|$")
         text = re.sub(r"\s+", " ", line).strip(" .,:;-_*#|$")
         text = re.sub(r"\s+", " ", line).strip(" .,:;-_*#|")
         letters = sum(c.isalpha() for c in text)
