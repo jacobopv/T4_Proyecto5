@@ -97,7 +97,6 @@ def test_total_ignores_column_header_before_first_item():
              "SUBTOTAL: $ 125.000", "PROPINA $ 12.500", "TOTAL: $ 137.500"]
     assert parser.extract_total(lines).value == 137500.0
 
-
 def test_total_value_alone_on_next_line_still_works():
     assert parser.extract_total(["TOTAL A PAGAR", "$ 85.400"]).value == 85400.0
 

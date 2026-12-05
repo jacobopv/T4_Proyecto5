@@ -173,6 +173,7 @@ _MERCHANT_SKIP = re.compile(
     r"\bCALLE\b|\bCARRERA\b|\bCRA\b|\bCLL?\b|\bAV\b|AVENIDA|DIAGONAL|TRANSVERSAL|\bKM\b|"
     r"BIENVENID|GRACIAS|CAJERO|CLIENTE|\bFECHA\b|\bHORA\b|RESPONSABLE|IVA"
 )
+
 _BUSINESS_SUFFIX = re.compile(r"\b(S\.?\s?A\.?\s?S\.?|LTDA\.?|S\.?\s?A\.?|E\.?\s?U\.?|Y\s+CIA|& CIA)\b")
 _BUSINESS_SUFFIX = re.compile(r"\b(S\.?\s?A\.?\s?S\.?|LTDA\.?|S\.?\s?A\.?|E\.?\s?U\.?|Y\s+CIA|& CIA)\b")
 _BUSINESS_SUFFIX = re.compile(

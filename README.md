@@ -15,14 +15,12 @@
 
 ### 🌐 [**Ver la aplicación en vivo →**](https://t4-proyecto5.vercel.app/)
 
-</div>
 
 Aplicación web que **digitaliza facturas y tirillas de caja menor con la cámara web**: el usuario encuadra el recibo,
 presiona *«Digitalizar recibo»*, el backend lo lee con **OCR (EasyOCR) + heurística de extracción** y la interfaz
 muestra un formulario **autocompletado** con comercio, fecha y valor total para aprobarlo y sumarlo al reporte de gastos.
 
 > Taller 4 · Python + ML + FastAPI · Proyecto 5 · Monorepo `frontend/` (Django → Vercel) + `backend/` (FastAPI + EasyOCR, expuesto con Cloudflare Tunnel)
-
 ---
 
 ## 🔗 Enlaces
@@ -37,7 +35,7 @@ muestra un formulario **autocompletado** con comercio, fecha y valor total para 
 > necesita más de los 512 MB del plan gratuito de Render. La URL del túnel es temporal: cambia cada vez que se reinicia el túnel y solo
 > responde mientras el equipo está encendido. Si cambia, se actualiza `API_BASE_URL` en Vercel y se redespliega.
 > La primera lectura tarda unos segundos mientras carga el modelo (indicador «Servidor listo» arriba a la derecha).
-
+  
 ## 👥 Integrantes
 
 | # | Integrante | Rol |
@@ -59,6 +57,7 @@ flowchart LR
   subgraph VER["▲ Django (Vercel)"]
     D["sin base de datos<br/>templates + estáticos<br/>WhiteNoise, CSP"]
   end
+  
   T{{"☁️ Cloudflare Tunnel<br/>trycloudflare.com (HTTPS)"}}
   subgraph LOC["⚙️ FastAPI + Uvicorn (equipo del grupo, localhost:8000)"]
     R["routers/receipts<br/>validación Pydantic"]
@@ -72,7 +71,6 @@ flowchart LR
   NAV -->|"fetch (multipart / JSON) · CORS estricto"| T
   D -->|"requests · summary"| T
   T --> R
-```
 
 **💡 Decisiones clave**
 
@@ -196,7 +194,6 @@ Plan completo y lista de verificación manual en [`docs/TESTING.md`](docs/TESTIN
 Trazabilidad contra el enunciado en [`docs/REQUISITOS.md`](docs/REQUISITOS.md).
 
 ## ☁️ Despliegue
-
 El **frontend** está en Vercel y el **backend** corre en un equipo del grupo expuesto a internet con un túnel rápido de **Cloudflare** (sin cuenta ni tarjeta).
 La guía de la alternativa con Render (limitada por memoria en el plan gratuito) está en [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
