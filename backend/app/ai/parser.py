@@ -5,8 +5,6 @@ from dataclasses import dataclass
 from datetime import date
 
 # ----------------------------------------------------------------------------- montos
-
-
 from dataclasses import dataclass
 from datetime import date
 import re
@@ -173,15 +171,12 @@ def extract_date(lines: list[str]) -> Field:
 
 
 # ----------------------------------------------------------------------------- comercio
-develop_commit2
-
 _MERCHANT_SKIP = re.compile(
     r"\bNIT\b|N\.I\.T|\bRUT\b|\bTEL\b|TEL[EÉ]F|\bCEL\b|WWW\.|HTTP|@|\.COM|"
     r"FACTURA|RECIBO|TIQUETE|TICKET|COMPROBANTE|REGIMEN|R[EÉ]GIMEN|RESOLUCI|AUTORIZ|"
     r"\bCALLE\b|\bCARRERA\b|\bCRA\b|\bCLL?\b|\bAV\b|AVENIDA|DIAGONAL|TRANSVERSAL|\bKM\b|"
     r"BIENVENID|GRACIAS|CAJERO|CLIENTE|\bFECHA\b|\bHORA\b|RESPONSABLE|IVA"
 )
-develop_commit2
 _BUSINESS_SUFFIX = re.compile(r"\b(S\.?\s?A\.?\s?S\.?|LTDA\.?|S\.?\s?A\.?|E\.?\s?U\.?|Y\s+CIA|& CIA)\b")
 _BUSINESS_SUFFIX = re.compile(
     r"\b(S\.?\s?A\.?\s?S\.?|LTDA\.?|S\.?\s?A\.?|E\.?\s?U\.?|Y\s+CIA|& CIA)\b"
@@ -192,7 +187,6 @@ _BUSINESS_SUFFIX = re.compile(
 def extract_merchant(lines: list[str], max_lines: int = 8) -> Field:
     best: tuple[float, str] | None = None
     for idx, line in enumerate(lines[:max_lines]):
-develop_commit2
         text = re.sub(r"\s+", " ", line).strip(" .,:;-_*#|$")
         text = re.sub(r"\s+", " ", line).strip(" .,:;-_*#|")
         letters = sum(c.isalpha() for c in text)
