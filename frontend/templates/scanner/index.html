@@ -1,11 +1,111 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>...</title>
-</head>
-<body>
-    
-</body>
-</html>
+{% extends "scanner/base.html" %}
+{% load static %}
+{% block title %}Escanear recibo · Escáner de Recibos{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Digitaliza tu recibo</h1>
+  <p class="muted">Encuadra la tirilla o factura frente a la cámara, presiona <strong>Digitalizar recibo</strong>, revisa los datos y súmalos al reporte.</p>
+</div>
+
+<div class="layout">
+  <!-- ============ 1. CÁMARA ============ -->
+  <section class="card" aria-labelledby="t-camara">
+    <h2 id="t-camara" class="card__title"><span class="step">1</span> Cámara</h2>
+
+    <div class="viewport" id="viewport">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="viewport__placeholder" id="cam-placeholder">
+        <span class="viewport__icon" aria-hidden="true">📷</span>
+        <p>La cámara está apagada.<br>Presiona <strong>Activar cámara</strong> o sube una foto.</p>
+      </div>
+      <div class="viewport__guide" id="cam-guide" hidden aria-hidden="true"></div>
+      <div class="viewport__busy" id="busy" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="busy-text">Leyendo el recibo…</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="btn-start" class="btn btn--secondary">Activar cámara</button>
+      <button type="button" id="btn-capture" class="btn btn--primary" disabled>Digitalizar recibo</button>
+      <button type="button" id="btn-switch" class="btn btn--ghost" hidden>Cambiar cámara</button>
+      <button type="button" id="btn-stop" class="btn btn--ghost" hidden>Apagar</button>
+    </div>
+
+    <div class="upload">
+      <label for="file-input" class="btn btn--ghost upload__btn">…o subir una foto del recibo</label>
+      <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+    </div>
+
+    <p id="cam-message" class="notice" hidden role="alert"></p>
+
+    <ul class="tips">
+      <li>Buena luz y sin sombras sobre el papel.</li>
+      <li>El recibo debe llenar el recuadro y verse recto.</li>
+      <li>Mantén quieto el celular o el recibo al capturar.</li>
+    </ul>
+  </section>
+
+  <!-- ============ 2. FORMULARIO ============ -->
+  <section class="card" aria-labelledby="t-form">
+    <h2 id="t-form" class="card__title"><span class="step">2</span> Revisa y aprueba</h2>
+
+    <figure id="capture-wrap" class="capture" hidden>
+      <canvas id="canvas" aria-label="Imagen capturada del recibo"></canvas>
+      <figcaption class="muted">Imagen enviada al servidor</figcaption>
+    </figure>
+
+    <div id="confidence" class="confidence" hidden>
+      <div class="confidence__head">
+        <span>Confianza de la lectura</span><strong id="confidence-value">0%</strong>
+      </div>
+      <div class="meter"><div id="confidence-bar" class="meter__bar"></div></div>
+      <p id="confidence-hint" class="muted"></p>
+    </div>
+
+    <form id="receipt-form" novalidate autocomplete="off">
+      <div class="field">
+        <label for="f-merchant">Comercio</label>
+        <input id="f-merchant" name="merchant" type="text" maxlength="120" placeholder="Ej: FERRETERIA CENTRAL" required>
+        <small class="field__error" id="e-merchant" role="alert"></small>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-date">Fecha</label>
+          <input id="f-date" name="date" type="date" required>
+          <small class="field__error" id="e-date" role="alert"></small>
+        </div>
+        <div class="field">
+          <label for="f-total">Valor total (COP)</label>
+          <input id="f-total" name="total_amount" type="text" inputmode="decimal" placeholder="Ej: 85.400" required>
+          <small class="field__error" id="e-total" role="alert"></small>
+        </div>
+      </div>
+      <p class="muted small" id="raw-lines" hidden></p>
+      <div class="actions">
+        <button type="submit" id="btn-approve" class="btn btn--primary" disabled>Aprobar y sumar al reporte</button>
+        <button type="button" id="btn-reset" class="btn btn--ghost">Limpiar</button>
+      </div>
+      <p class="muted small">También puedes llenar el formulario a mano si el recibo no se lee bien.</p>
+    </form>
+  </section>
+
+  <!-- ============ 3. REPORTE ============ -->
+  <aside class="card card--summary" aria-labelledby="t-resumen">
+    <h2 id="t-resumen" class="card__title"><span class="step">3</span> Gastos acumulados</h2>
+    <div class="total">
+      <span class="muted">Total registrado</span>
+      <strong id="sum-total">$ 0</strong>
+      <span class="muted"><span id="sum-count">0</span> recibo(s)</span>
+    </div>
+    <ul id="sum-list" class="recent" aria-live="polite"></ul>
+    <p id="sum-empty" class="muted">Aún no hay recibos aprobados.</p>
+    <a class="btn btn--secondary btn--block" href="{% url 'report' %}">Ver reporte completo</a>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'scanner/js/scan.js' %}?v={{ ASSET_VERSION }}"></script>
+{% endblock %}

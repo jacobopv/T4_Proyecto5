@@ -1,4 +1,5 @@
 import pytest
+
 from app.ai import parser
 
 
@@ -79,7 +80,6 @@ def test_merchant_skips_nit_and_address():
 
 def test_merchant_skips_leading_noise():
     lines = ["*** 123 ***", "FACTURA DE VENTA", "DROGUERIA LA ECONOMIA", "NIT 800.1-2"]
-
     assert parser.extract_merchant(lines).value == "DROGUERIA LA ECONOMIA"
 
 
@@ -92,6 +92,21 @@ def test_total_with_ocr_spaces_in_thousands():
 def test_merchant_strips_trailing_symbols():
     assert parser.extract_merchant(["Manyi MASGOTAS SA $", "NIT: 901683777-5"]).value == "MANYI MASGOTAS SA"
 
+def test_total_ignores_column_header_before_first_item():
+    lines = ["COD DESCRIPCION UND CANT VALOR TOTAL", "Item 1: 31753 AGUILA LIGHT MICHELADA UND",
+             "SUBTOTAL: $ 125.000", "PROPINA $ 12.500", "TOTAL: $ 137.500"]
+    assert parser.extract_total(lines).value == 137500.0
 
+
+def test_total_value_alone_on_next_line_still_works():
+    assert parser.extract_total(["TOTAL A PAGAR", "$ 85.400"]).value == 85400.0
+
+
+@pytest.mark.parametrize("line,expected", [
+    ("FECHA FACTURA 17-sep-25", "2025-09-17"),
+    ("FECHA FACTURA 17-sep -25", "2025-09-17"),
+    ("Fecha: 2019/06/19 10:01", "2019-06-19"),
+])
+def test_extract_date_abbreviated_month_with_dashes(line, expected):
+    assert parser.extract_date([line]).value == expected
     assert parser.extract_merchant(lines).value == "DROGUERIA LA ECONOMIA"
-
