@@ -30,8 +30,8 @@ muestra un formulario **autocompletado** con comercio, fecha y valor total para 
 | Recurso | URL |
 |---|---|
 | 🖥️ **Frontend** (Django en Vercel) | `https://t4-proyecto5.vercel.app/` |
-| ⚙️ **Backend** (FastAPI + EasyOCR, Cloudflare Tunnel) | `https://ment-killing-against-cincinnati.trycloudflare.com/` |
-| 📘 **Swagger / OpenAPI** | `https://ment-killing-against-cincinnati.trycloudflare.com/docs` · esquema en `https://ment-killing-against-cincinnati.trycloudflare.com/openapi.json` |
+| ⚙️ **Backend** (FastAPI + EasyOCR, Cloudflare Tunnel) | URL temporal del túnel (se genera al iniciar; se muestra en la sustentación y está configurada en `API_BASE_URL` de Vercel) |
+| 📘 **Swagger / OpenAPI** | `<URL-DEL-TUNEL>/docs` · esquema en `<URL-DEL-TUNEL>/openapi.json` (en local: `http://localhost:8000/docs`) |
 
 > ☁️ El backend corre en un equipo del grupo y se publica con un **túnel rápido de Cloudflare** (`cloudflared`), porque EasyOCR con PyTorch
 > necesita más de los 512 MB del plan gratuito de Render. La URL del túnel es temporal: cambia cada vez que se reinicia el túnel y solo
@@ -222,7 +222,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 cloudflared tunnel --url http://localhost:8000
 
 # 4) Verificar
-curl.exe https://ment-killing-against-cincinnati.trycloudflare.com/health
+curl.exe <URL-DEL-TUNEL>/health
 ```
 
 Después, en Vercel: **Settings → Environment Variables → `API_BASE_URL`** = URL del túnel (sin `/` final) y **Redeploy**.
